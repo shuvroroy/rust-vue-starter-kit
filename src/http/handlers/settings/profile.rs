@@ -10,7 +10,7 @@ use serde_json::json;
 
 use crate::config::AuthFeatures;
 use crate::http::handlers::welcome;
-use crate::models::User;
+use crate::models::{Team, User};
 
 #[laravel::input(fills = User)]
 #[validate(authenticated)]
@@ -61,8 +61,13 @@ pub async fn destroy(
     inertia: Inertia,
     _: Valid<DeleteProfile>,
 ) -> laravel::Result<Redirect> {
+    db::transaction_with_attempts(3, async |_| {
+        Team::delete_owned_by(user.id).await?;
+        user.delete().await?;
+        Ok(())
+    })
+    .await?;
     auth.logout().await?;
-    user.delete().await?;
     inertia.clear_history();
 
     Ok(redirect!(welcome::show))

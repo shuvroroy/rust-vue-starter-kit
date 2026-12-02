@@ -2,6 +2,8 @@
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import TeamInvitationAlert from '@/components/TeamInvitationAlert.vue';
+import type { TeamInvitationContext } from '@/types';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 
 defineProps<{
+    teamInvitation?: TeamInvitationContext | null;
     passwordRules: string;
 }>();
 
@@ -22,6 +25,8 @@ defineOptions({
 
 <template>
     <Head title="Register" />
+
+    <TeamInvitationAlert v-if="teamInvitation" :invitation="teamInvitation" action="Register" />
 
     <Form
         action="/register"
@@ -102,7 +107,13 @@ defineOptions({
 
         <div class="text-center text-sm text-muted-foreground">
             Already have an account?
-            <TextLink href="/login" class="underline underline-offset-4" :tabindex="6">Log in</TextLink>
+            <TextLink
+                :href="teamInvitation ? `/login?invitation=${encodeURIComponent(teamInvitation.code)}` : '/login'"
+                data-test="team-invitation-login-link"
+                class="underline underline-offset-4"
+                :tabindex="6"
+                >Log in</TextLink
+            >
         </div>
     </Form>
 </template>

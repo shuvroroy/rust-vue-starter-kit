@@ -19,6 +19,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import UserMenuContent from '@/components/UserMenuContent.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
+import TeamSwitcher from '@/components/TeamSwitcher.vue';
+import { dashboardUrl } from '@/lib/teamUrls';
 import { toUrl } from '@/lib/utils';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
@@ -42,13 +44,13 @@ onUnmounted(router.on('success', closeMenu));
 
 const activeItemStyles = 'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
 
-const mainNavItems: NavItem[] = [
+const mainNavItems = computed<NavItem[]>(() => [
     {
         title: 'Dashboard',
-        href: '/dashboard',
+        href: dashboardUrl(page.props.currentTeam),
         icon: LayoutGrid,
     },
-];
+]);
 
 const rightNavItems: NavItem[] = [
     {
@@ -112,7 +114,7 @@ const rightNavItems: NavItem[] = [
                     </Sheet>
                 </div>
 
-                <Link href="/dashboard" class="flex items-center gap-x-2">
+                <Link :href="dashboardUrl(page.props.currentTeam)" class="flex items-center gap-x-2">
                     <AppLogo />
                 </Link>
 
@@ -205,6 +207,7 @@ const rightNavItems: NavItem[] = [
                             <UserMenuContent :user="auth.user" />
                         </DropdownMenuContent>
                     </DropdownMenu>
+                    <TeamSwitcher v-if="auth.user" in-header />
                 </div>
             </div>
         </div>

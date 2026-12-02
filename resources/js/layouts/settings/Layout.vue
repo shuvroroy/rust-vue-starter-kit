@@ -20,6 +20,10 @@ const sidebarNavItems: NavItem[] = [
         title: 'Appearance',
         href: '/settings/appearance',
     },
+    {
+        title: 'Teams',
+        href: '/settings/teams',
+    },
 ];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();

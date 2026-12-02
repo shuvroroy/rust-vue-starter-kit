@@ -9,5 +9,7 @@ async fn the_welcome_page_renders(app: Application) {
         .equals("frameworkVersion", laravel::VERSION)
         .equals("canRegister", true)
         .equals("auth.user", serde_json::Value::Null)
-        .equals("sidebarOpen", true);
+        .equals("sidebarOpen", true)
+        .equals("teams", serde_json::json!([]))
+        .equals("currentTeam", serde_json::Value::Null);
 }

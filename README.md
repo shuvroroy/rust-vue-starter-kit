@@ -19,13 +19,14 @@ cargo run -- migrate
 npm run dev
 ```
 
-Open `http://localhost:8000` and register from the welcome page. The development command runs the Rust server, queue worker, and Vite together. With the default `MAIL_MAILER=log`, the worker prints verification and password reset links in the terminal. Follow the verification link to open the dashboard. Configure a mail provider and run a queue worker for delivery in production.
+Open `http://localhost:8000` and register from the welcome page. The development command runs the Rust server, queue worker, and Vite together. With the default `MAIL_MAILER=log`, the worker prints verification, password reset, and team invitation links in the terminal. Follow the verification link to open the dashboard. In production, configure a mail provider, run a queue worker for delivery, and run the scheduler to prune expired invitations.
 
 ## Features
 
 | Area | Features |
 | --- | --- |
 | Welcome and dashboard | Illustrated Rust welcome page with the installed framework version, responsive dashboard, collapsible sidebar, breadcrumbs, and account menu |
+| Teams | Personal teams, team switching, team dashboards, owner/admin/member roles, email invitations, and member management |
 | Authentication | Registration, login, remember me, logout, and password reset by email |
 | Email verification | Signed links, resend, and verified access to the dashboard |
 | Profile | Edit your name or email address, verify a changed address, and delete your account by entering your current password |

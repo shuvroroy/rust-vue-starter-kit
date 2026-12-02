@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ArrowUpRight, Terminal } from '@lucide/vue';
+import { dashboardUrl } from '@/lib/teamUrls';
 import '../../css/welcome.css';
 import crateArtwork from '../../images/cargo-crate.svg';
 
@@ -15,7 +16,7 @@ const page = usePage();
             <nav aria-label="Account" class="flex items-center justify-end gap-4">
                 <Link
                     v-if="page.props.auth.user"
-                    href="/dashboard"
+                    :href="dashboardUrl(page.props.currentTeam)"
                     class="inline-block rounded-sm border border-(--nav-border) px-5 py-1.5 text-sm leading-normal hover:border-(--nav-border-hover)"
                 >
                     Dashboard

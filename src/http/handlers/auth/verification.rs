@@ -6,7 +6,7 @@ use laravel::prelude::*;
 
 use crate::config::AuthFeatures;
 use crate::http::handlers::dashboard;
-use crate::models::User;
+use crate::models::{Team, User};
 
 #[middleware]
 pub async fn ensure_enabled(
@@ -41,8 +41,15 @@ pub async fn store(user: Authenticated<User>, verification: EmailVerification<Us
 }
 
 #[laravel::auth::page(verify_email)]
-pub async fn update(verification: EmailVerification<User>) -> laravel::Result<Redirect> {
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    verification: EmailVerification<User>,
+) -> laravel::Result<Redirect> {
     verification.verify().await?;
 
-    Ok(Redirect::intended(dashboard::show, [("verified", 1)]))
+    let team = Team::current_for(&user).await?;
+    Ok(Redirect::intended(
+        dashboard::team_dashboard,
+        [("team", team.slug.as_str()), ("verified", "1")],
+    ))
 }

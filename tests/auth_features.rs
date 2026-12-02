@@ -41,10 +41,24 @@ async fn new_accounts_can_use_the_application_without_a_verification_link(app: A
             ("password_confirmation", "secret-password"),
         ])
         .await;
-    registered.assert_redirect_to("/dashboard").assert_authenticated();
     mail.assert_nothing_sent();
 
-    app.get("/dashboard").with_cookies_from(&registered).await.assert_ok();
+    let user = User::query()
+        .filter(User::email.eq("taylor@example.com"))
+        .first_or_fail()
+        .await?;
+    let team = app::models::Team::find_or_fail(user.current_team_id.unwrap()).await?;
+    let dashboard = format!("/{}/dashboard", team.slug);
+    registered.assert_redirect_to(&dashboard).assert_authenticated();
+    app.get("/dashboard")
+        .with_cookies_from(&registered)
+        .await
+        .assert_redirect_to(&dashboard);
+    app.get(&dashboard).with_cookies_from(&registered).await.assert_ok();
+    app.get("/settings/teams")
+        .with_cookies_from(&registered)
+        .await
+        .assert_ok();
     app.get("/settings/profile")
         .with_cookies_from(&registered)
         .await

@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Join {{ team_name }}</h1>
+    <p>{{ inviter_name }} has invited you to join the {{ team_name }} team.</p>
+    <p>Log in and visit your dashboard to accept or decline this invitation. This invitation expires in three days.</p>
+    {{ mail.button("Log in", login_url) }}
+{% endblock %}

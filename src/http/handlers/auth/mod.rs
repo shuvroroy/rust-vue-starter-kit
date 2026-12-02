@@ -9,6 +9,18 @@ use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::config::AuthFeatures;
+use crate::http::handlers::teams::invitations;
+
+#[laravel::query]
+pub struct InvitationQuery {
+    invitation: Option<String>,
+}
+
+impl InvitationQuery {
+    async fn context(&self) -> laravel::Result<Option<serde_json::Value>> {
+        invitations::context(self.invitation.as_deref()).await
+    }
+}
 
 pub fn routes(route: &mut Router, features: &AuthFeatures) {
     route.middleware(RedirectIfAuthenticated).group(|route| {

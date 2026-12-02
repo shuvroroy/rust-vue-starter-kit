@@ -1,15 +1,25 @@
 use laravel::auth::{Authenticate, RequireVerifiedEmail};
+use laravel::http::MiddlewareGroup;
 use laravel::prelude::*;
 
 use crate::config::AuthFeatures;
-use crate::http::handlers::{auth, dashboard, settings, welcome};
+use crate::http::handlers::{auth, dashboard, settings, teams, welcome};
 
 pub fn routes(route: &mut Router, features: &AuthFeatures) {
     route.get("/", welcome::show);
-    let dashboard = route.get("/dashboard", dashboard::show).middleware(Authenticate);
-    if features.email_verification {
-        dashboard.middleware(RequireVerifiedEmail);
-    }
+    route.middleware(Authenticate).group(|route| {
+        teams::invitation_response_routes(route);
+
+        let mut verified = MiddlewareGroup::new();
+        if features.email_verification {
+            verified.append(RequireVerifiedEmail);
+        }
+        route.middleware(verified).group(|route| {
+            route.get("/dashboard", dashboard::show);
+            route.get("/{team:slug}/dashboard", dashboard::team_dashboard);
+            teams::verified_routes(route);
+        });
+    });
 
     auth::routes(route, features);
     settings::routes(route, features);

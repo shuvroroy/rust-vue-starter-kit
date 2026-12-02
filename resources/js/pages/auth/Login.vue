@@ -2,6 +2,8 @@
 import { Form, Head, usePage } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import TeamInvitationAlert from '@/components/TeamInvitationAlert.vue';
+import type { TeamInvitationContext } from '@/types';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -17,6 +19,7 @@ defineOptions({
 });
 
 defineProps<{
+    teamInvitation?: TeamInvitationContext | null;
     status?: string;
     canResetPassword: boolean;
 }>();
@@ -30,6 +33,8 @@ const page = usePage();
     <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
         {{ status }}
     </div>
+
+    <TeamInvitationAlert v-if="teamInvitation" :invitation="teamInvitation" action="Log in" />
 
     <Form
         action="/login"
@@ -87,7 +92,12 @@ const page = usePage();
 
         <div v-if="page.props.canRegister" class="text-center text-sm text-muted-foreground">
             Don't have an account?
-            <TextLink href="/register" :tabindex="5">Sign up</TextLink>
+            <TextLink
+                :href="teamInvitation ? `/register?invitation=${encodeURIComponent(teamInvitation.code)}` : '/register'"
+                data-test="team-invitation-register-link"
+                :tabindex="5"
+                >Sign up</TextLink
+            >
         </div>
     </Form>
 </template>
