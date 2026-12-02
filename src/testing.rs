@@ -12,6 +12,9 @@ pub fn configure() -> ApplicationBuilder {
         .with_envs([
             ("APP_ENV", "testing"),
             ("APP_DEBUG", "true"),
+            ("AUTH_REGISTRATION", "true"),
+            ("AUTH_EMAIL_VERIFICATION", "true"),
+            ("AUTH_PASSWORD_CONFIRMATION", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
