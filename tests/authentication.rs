@@ -2,6 +2,7 @@ use app::models::User;
 use laravel::auth::{ResetPasswordEmail, VerificationEmail};
 use laravel::mail;
 use laravel::testing::prelude::*;
+use laravel::time::ToSpan;
 
 #[laravel::test]
 async fn guests_can_open_auth_forms_and_signed_in_users_go_to_the_dashboard(app: Application) -> laravel::Result<()> {
@@ -61,6 +62,34 @@ async fn registration_reports_duplicate_emails_and_mismatched_passwords(app: App
         .assert_redirect_to("/register")
         .assert_invalid(&["email", "password"])
         .assert_guest();
+    Ok(())
+}
+
+#[laravel::test]
+async fn users_can_log_in_with_remember_me_and_log_out(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let protected = app.get("/settings/profile").await;
+    protected.assert_redirect_to("/login");
+    let login = app
+        .post("/login")
+        .with_cookies_from(&protected)
+        .form([
+            ("email", user.email.to_uppercase().as_str()),
+            ("password", "password"),
+            ("remember", "on"),
+        ])
+        .await;
+    login
+        .assert_redirect_to("/settings/profile")
+        .assert_authenticated_as(&user);
+    assert!(User::find_or_fail(user.id).await?.remember_token.is_some());
+
+    let logout = app.post("/logout").with_cookies_from(&login).await;
+    logout.assert_redirect_to("/").assert_guest();
+    app.get("/dashboard")
+        .with_cookies_from(&logout)
+        .await
+        .assert_redirect_to("/login");
     Ok(())
 }
 
@@ -154,6 +183,55 @@ async fn email_verification_requires_the_signed_in_owner_and_handles_resends(app
         .await
         .assert_redirect_to("/dashboard");
     mail.assert_queued_times::<VerificationEmail>(1);
+    Ok(())
+}
+
+#[laravel::test]
+async fn security_settings_require_recent_password_confirmation(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    app.get("/settings/security")
+        .acting_as(&user)
+        .header("Accept", "application/json")
+        .await
+        .assert_status(423);
+    let login = app
+        .post("/login")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+    let intended = "/settings/security?from=profile";
+    let protected = app.get(intended).with_cookies_from(&login).await;
+    protected.assert_redirect_to("/user/confirm-password");
+    app.get("/user/confirm-password")
+        .with_cookies_from(&protected)
+        .await
+        .assert_inertia()
+        .component("auth/ConfirmPassword");
+    let invalid = app
+        .post("/user/confirm-password")
+        .with_cookies_from(&protected)
+        .form([("password", "incorrect")])
+        .await;
+    invalid.assert_invalid(&["password"]);
+    let confirmed = app
+        .post("/user/confirm-password")
+        .with_cookies_from(&invalid)
+        .form([("password", "password")])
+        .await;
+    confirmed.assert_redirect_to(intended);
+    app.get(intended)
+        .with_cookies_from(&confirmed)
+        .await
+        .assert_inertia()
+        .component("settings/Security")
+        .has("passwordRules");
+
+    let confirmed_at = laravel::now().timestamp();
+    app.travel(3.hours());
+    app.get("/settings/security")
+        .acting_as(&user)
+        .with_session(json!({"auth": {"password_confirmed_at": confirmed_at}}))
+        .await
+        .assert_redirect_to("/user/confirm-password");
     Ok(())
 }
 
