@@ -1,34 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel for Rust + Vue Starter Kit
 
-## About Laravel
+This starter kit pairs Laravel for Rust 0.1.4 with the Vue 3, TypeScript, Tailwind CSS, and shadcn-vue layouts from the Laravel Vue starter kit. Rust handles routing, sessions, validation, and persistence. Inertia connects the Rust handlers to the Vue pages. The illustrated welcome page and crate branding come from the Rust + React starter kit. [Upstream Vue kit](https://github.com/laravel/vue-starter-kit/tree/c292d27f62be5f8c2a8c25cc697fc64a97bccf89) · [Rust + React reference](https://github.com/shuvroroy/rust-react-starter-kit)
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Run locally
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- A Vue 3 frontend with TypeScript and [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+Use Rust 1.99 or later and Node.js 24.x (24.11 or later). On a fresh checkout, create your local environment file and install the frontend dependencies.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```sh
+cp .env.example .env
+npm install
+cargo run -- key:generate
+```
 
-## Learning Laravel
+New installations use SQLite. The first migration creates `storage/app/database.sqlite`. To use PostgreSQL, set `DB_CONNECTION=postgres` and point `DATABASE_URL` at your PostgreSQL database in `.env`. Then migrate and start the application.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+```sh
+cargo run -- migrate
+npm run dev
+```
 
-## Code of Conduct
+Open `http://localhost:8000` and register from the welcome page. The development command runs the Rust server, queue worker, and Vite together. With the default `MAIL_MAILER=log`, the worker prints verification and password reset links in the terminal. Follow the verification link to open the dashboard. Configure a mail provider and run a queue worker for delivery in production.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Features
 
-## Security Vulnerabilities
+| Area | Features |
+| --- | --- |
+| Welcome and dashboard | Illustrated Rust welcome page with the installed framework version, responsive dashboard, collapsible sidebar, breadcrumbs, and account menu |
+| Authentication | Registration, login, remember me, logout, and password reset by email |
+| Email verification | Signed links, resend, and verified access to the dashboard |
+| Profile | Edit your name or email address, verify a changed address, and delete your account by entering your current password |
+| Security | Recent password confirmation before opening Security settings, current-password validation for password changes, and request throttling |
+| Appearance | Light, dark, and system themes across pages and tabs, including error pages, with persistent theme and sidebar preferences |
+| Layout options | Sidebar and header application layouts, and simple, card, and split authentication layouts |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+To switch layouts, change the imported component in [AppLayout.vue](resources/js/layouts/AppLayout.vue) or [AuthLayout.vue](resources/js/layouts/AuthLayout.vue).
+
+Three settings in `.env` control the optional authentication flows. All default to `true`.
+
+| Setting | Effect when set to `false` |
+| --- | --- |
+| `AUTH_REGISTRATION` | Closes public sign-up and hides registration links. Existing users can still log in and reset their password. |
+| `AUTH_EMAIL_VERIFICATION` | Skips verification emails and allows unverified accounts to access the dashboard and settings. |
+| `AUTH_PASSWORD_CONFIRMATION` | Opens Security settings without a separate password prompt. Changing a password and deleting an account still require the current password. |
+
+A successful password confirmation lasts three hours. Production passwords require at least 12 characters, including uppercase and lowercase letters, a number, and a symbol. This port skips authenticator-based two-factor authentication, recovery codes, passkeys, and compromised-password checks.
+
+## Checks
+
+```sh
+cargo test
+cargo clippy --all-targets -- -D warnings
+npm run types:check
+npm run check
+npm run build:ssr
+```
+
+The Rust tests use isolated databases. When testing with PostgreSQL, the configured role needs permission to create databases.
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The starter kit is distributed under the [MIT license](LICENSE.md). For upstream license terms, see the [Laravel Vue starter kit](https://github.com/laravel/vue-starter-kit/tree/c292d27f62be5f8c2a8c25cc697fc64a97bccf89#license) and [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
