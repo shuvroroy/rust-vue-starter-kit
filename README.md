@@ -60,4 +60,4 @@ The Rust tests use isolated databases. When testing with PostgreSQL, the configu
 
 ## License
 
-The starter kit is distributed under the [MIT license](LICENSE.md). For upstream license terms, see the [Laravel Vue starter kit](https://github.com/laravel/vue-starter-kit/tree/c292d27f62be5f8c2a8c25cc697fc64a97bccf89#license) and [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+The starter kit is distributed under the [MIT license](LICENSE.md).
