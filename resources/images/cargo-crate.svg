@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="370" viewBox="0 0 440 370" fill="none" color="#65371e">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      :root { color: #e8b98b; }
+    }
+  </style>
+  <defs>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M-1 1 1-1M0 4 4 0m-1 5 2-2" stroke="#4b281a" stroke-width=".65"/>
+    </pattern>
+    <pattern id="stripes" width="7" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(33)">
+      <path d="M0 0v10" stroke="#fff1d0" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- The construction lines and ground shadow share the box's isometric axes. -->
+  <g stroke="currentColor" opacity=".35" stroke-width="1">
+    <path d="m32 141 179-89 197 98M24 225l204 102 190-95" stroke-dasharray="3 5"/>
+    <path d="m48 276 132 66m-136-62 8-9m124 75 8-9m76-4 130-65m-134 61 8 9m122-74 8 8"/>
+    <path d="M211 27v21m0-10h10m-10 0h-10m209 146v12m-6-6h12"/>
+  </g>
+  <path d="m56 247 164-84 172 84-164 86z" fill="url(#hatch)" opacity=".65"/>
+
+  <!-- A folded carton, with its labels drawn flat on each face. -->
+  <g stroke="#45281e" stroke-linejoin="round" stroke-width="2">
+    <path d="m62 129 152-76 156 78-152 76z" fill="#ffd8a2"/>
+    <path d="m62 129 156 78v111L62 240z" fill="#ed854c"/>
+    <path d="m218 207 152-76v111l-152 76z" fill="#b95432"/>
+  </g>
+  <g transform="matrix(1 .5 0 1 62 129)">
+    <path d="M4 4h148v103" stroke="#ffbd82" stroke-width="1.5"/>
+    <path d="M73 0h28v31l-4-2-3 3-4-2-4 2-4-3-4 2-5-2z" fill="#563427"/>
+    <text x="15" y="81" fill="#40271f" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="bold" font-size="48" letter-spacing="-4">.rs</text>
+    <path d="M17 92h65" stroke="#6f3b29" stroke-width="1.4"/>
+  </g>
+  <g transform="matrix(1 -.5 0 1 218 207)">
+    <path d="M4 5h144v102" stroke="#e89a63" stroke-width="1.5"/>
+    <path d="M9 100h130" stroke="#723922" stroke-width="1" stroke-dasharray="3 4"/>
+    <path d="M13 53h59v32H13z" fill="#ffe7b8" stroke="#673622"/>
+    <path d="M20 59v19m4-19v19m8-19v19m4-19v19m7-19v19m9-19v19m5-19v19m7-19v19" stroke="#4e3023" stroke-width="2"/>
+    <path d="M28 59v19m20-19v19m12-19v19" stroke="#4e3023" stroke-width="3"/>
+    <path d="M106 59V36m-6 7 6-7 6 7m7 16V36m-6 7 6-7 6 7m-27 22h29" stroke="#4b2b20" stroke-width="2.6"/>
+  </g>
+  <g transform="matrix(1 .5 -1 .5 214 53)">
+    <path d="M4 4h148v144" stroke="#ffefca" stroke-width="2"/>
+    <path d="M73 0h28v152H73z" fill="#563427"/>
+    <path d="M76 2h22v148H76z" fill="url(#stripes)" opacity=".65"/>
+    <path d="M0 76h73m28 0h55" stroke="#9e613e" stroke-width="1.3"/>
+    <rect x="111" y="91" width="30" height="35" rx="1.5" fill="#fff0ce" stroke="#855135" stroke-width="1.3"/>
+    <path d="M116 99h20m-20 5h15m-15 11h7m4 0h6" stroke="#70432b" stroke-width="2"/>
+  </g>
+</svg>
