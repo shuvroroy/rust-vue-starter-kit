@@ -36,17 +36,30 @@ The development command runs the Rust server, queue worker, and Vite together. R
 
 To switch the application or authentication layout, change the layout import in [AppLayout.vue](resources/js/layouts/AppLayout.vue) or [AuthLayout.vue](resources/js/layouts/AuthLayout.vue).
 
-Three settings in `.env` control the optional authentication flows. All default to `true`.
+## Authentication and teams
 
-| Setting | Effect when set to `false` |
-| --- | --- |
-| `AUTH_REGISTRATION` | Closes public sign-up. Existing users can still log in. If Teams is enabled, invitees can register with the invited address through their emailed link. |
-| `AUTH_EMAIL_VERIFICATION` | Allows dashboard and settings access before email verification and skips verification mail. |
-| `AUTH_PASSWORD_CONFIRMATION` | Opens Security settings without a separate password prompt. Changing a password and deleting an account still require the current password. |
+Configure these settings in `.env` and restart the app after making changes.
 
-Teams is off by default. Set `AUTH_TEAMS=true` in `.env` to enable it, and run the scheduler in production to prune expired invitations. Turning Teams off preserves existing memberships.
+| Setting | Default | When enabled |
+| --- | --- | --- |
+| `AUTH_REGISTRATION` | `true` | Anyone can sign up from the welcome or login page. |
+| `AUTH_EMAIL_VERIFICATION` | `true` | Sends a verification email at sign-up and requires a verified address for the dashboard and protected settings. Users can still edit their profile before verifying. |
+| `AUTH_PASSWORD_CONFIRMATION` | `true` | Prompts for the current password before opening **Settings → Security** if the user hasn’t confirmed it recently. |
+| `AUTH_TEAMS` | `false` | Enables personal and shared teams, team switching, and email invitations. |
 
-The production password rule requires at least 12 characters with mixed case, a number, and a symbol. This kit skips authenticator-based two-factor authentication, recovery codes, passkeys, and compromised-password checks.
+For **invitation-only registration**, set `AUTH_REGISTRATION=false` and `AUTH_TEAMS=true`. Existing users can sign in as usual. New users can register through a signed invitation link using the email address that received it.
+
+### Team setup
+
+Run `cargo run -- migrate` before enabling teams. Existing users receive a personal team on their next visit. Use the team switcher to create or switch teams and **Settings → Teams** to manage members and invitations. Disabling teams preserves existing memberships.
+
+Invitations expire after three days. In production, run a queue worker to deliver invitation emails and run `laravel schedule:run` every minute so the daily cleanup can remove expired invitations.
+
+### Passwords
+
+In production, passwords must contain at least 12 characters, including uppercase and lowercase letters, a number, and a symbol. Changing a password from Security settings or deleting an account always requires the current password, even when `AUTH_PASSWORD_CONFIRMATION=false`.
+
+Authenticator-based two-factor authentication, recovery codes, passkeys, and compromised-password checks require a separate implementation.
 
 ## Checks
 
