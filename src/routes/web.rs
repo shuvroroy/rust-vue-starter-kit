@@ -8,7 +8,9 @@ use crate::http::handlers::{auth, dashboard, settings, teams, welcome};
 pub fn routes(route: &mut Router, features: &AuthFeatures) {
     route.get("/", welcome::show);
     route.middleware(Authenticate).group(|route| {
-        teams::invitation_response_routes(route);
+        if features.teams {
+            teams::invitation_response_routes(route);
+        }
 
         let mut verified = MiddlewareGroup::new();
         if features.email_verification {
@@ -16,8 +18,10 @@ pub fn routes(route: &mut Router, features: &AuthFeatures) {
         }
         route.middleware(verified).group(|route| {
             route.get("/dashboard", dashboard::show);
-            route.get("/{team:slug}/dashboard", dashboard::team_dashboard);
-            teams::verified_routes(route);
+            if features.teams {
+                route.get("/{team:slug}/dashboard", dashboard::team_dashboard);
+                teams::verified_routes(route);
+            }
         });
     });
 

@@ -19,14 +19,14 @@ cargo run -- migrate
 npm run dev
 ```
 
-Open `http://localhost:8000` and register from the welcome page. The development command runs the Rust server, queue worker, and Vite together. With the default `MAIL_MAILER=log`, the worker prints verification, password reset, and team invitation links in the terminal. Follow the verification link to open the dashboard. In production, configure a mail provider, run a queue worker for delivery, and run the scheduler to prune expired invitations.
+Open `http://localhost:8000` and register from the welcome page. The development command runs the Rust server, queue worker, and Vite together. With the default `MAIL_MAILER=log`, the worker prints email links in the terminal. Follow the verification link to open the dashboard. In production, configure a mail provider and run a queue worker for delivery. If you enable Teams, run the scheduler to prune expired invitations.
 
 ## Features
 
 | Area | Features |
 | --- | --- |
 | Welcome and dashboard | Illustrated Rust welcome page with the installed framework version, responsive dashboard, collapsible sidebar, breadcrumbs, and account menu |
-| Teams | Personal teams, team switching, team dashboards, owner/admin/member roles, email invitations, and member management |
+| Teams (optional) | Personal teams, team switching, team dashboards, owner/admin/member roles, email invitations, and member management |
 | Authentication | Registration, login, remember me, logout, and password reset by email |
 | Email verification | Signed links, resend, and verified access to the dashboard |
 | Profile | Edit your name or email address, verify a changed address, and delete your account by entering your current password |
@@ -36,13 +36,14 @@ Open `http://localhost:8000` and register from the welcome page. The development
 
 To switch layouts, change the imported component in [AppLayout.vue](resources/js/layouts/AppLayout.vue) or [AuthLayout.vue](resources/js/layouts/AuthLayout.vue).
 
-Three settings in `.env` control the optional authentication flows. All default to `true`.
+Configure authentication and Teams in `.env`.
 
-| Setting | Effect when set to `false` |
-| --- | --- |
-| `AUTH_REGISTRATION` | Closes public sign-up and hides registration links. Existing users can still log in and reset their password. |
-| `AUTH_EMAIL_VERIFICATION` | Skips verification emails and allows unverified accounts to access the dashboard and settings. |
-| `AUTH_PASSWORD_CONFIRMATION` | Opens Security settings without a separate password prompt. Changing a password and deleting an account still require the current password. |
+| Setting | Default | Behavior |
+| --- | --- | --- |
+| `AUTH_TEAMS` | `false` | Set to `true` to enable personal teams, team dashboards, and invitations. Turning Teams off returns users to `/dashboard` and preserves existing memberships. |
+| `AUTH_REGISTRATION` | `true` | Set to `false` to close public sign-up. When Teams is enabled, a recipient can still follow a pending invitation, register with the invited email address, and join the team. |
+| `AUTH_EMAIL_VERIFICATION` | `true` | Set to `false` to skip verification emails and allow unverified accounts to access the dashboard and settings. |
+| `AUTH_PASSWORD_CONFIRMATION` | `true` | Set to `false` to open Security settings without a separate password prompt. Changing a password and deleting an account still require the current password. |
 
 A successful password confirmation lasts three hours. Production passwords require at least 12 characters, including uppercase and lowercase letters, a number, and a symbol. This port skips authenticator-based two-factor authentication, recovery codes, passkeys, and compromised-password checks.
 

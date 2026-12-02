@@ -10,8 +10,8 @@ pub struct HandleInertiaRequests;
 impl HandleInertiaRequests {
     pub(crate) async fn account_props(mut user: Option<User>) -> laravel::Result<Props> {
         let teams = match user.as_ref() {
-            Some(user) => Team::for_user(user).await?,
-            None => Vec::new(),
+            Some(user) if laravel::config().section::<AuthFeatures>().teams => Team::for_user(user).await?,
+            _ => Vec::new(),
         };
         let current = teams.iter().find(|team| team.is_current);
         if let Some(account) = &mut user {
@@ -40,6 +40,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         shared.extend(props! {
             name => laravel::config().app.name.clone(),
             canRegister => laravel::config().section::<AuthFeatures>().registration,
+            teamsEnabled => laravel::config().section::<AuthFeatures>().teams,
             sidebarOpen => request.cookie("sidebar_state").is_none_or(|state| state == "true"),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         });

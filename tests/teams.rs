@@ -2,7 +2,7 @@ use app::models::{Team, TeamMember, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn creating_renaming_and_switching_teams_updates_the_dashboard(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let personal = Team::ensure_personal(&owner).await?;
@@ -53,7 +53,7 @@ async fn creating_renaming_and_switching_teams_updates_the_dashboard(app: Applic
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn invalid_names_and_collisions_do_not_overwrite_other_teams(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let other = User::factory().create().await?;
@@ -91,7 +91,7 @@ async fn invalid_names_and_collisions_do_not_overwrite_other_teams(app: Applicat
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn deleting_a_team_requires_ownership_and_name_confirmation_and_restores_access(
     app: Application,
 ) -> laravel::Result<()> {
@@ -144,7 +144,7 @@ async fn deleting_a_team_requires_ownership_and_name_confirmation_and_restores_a
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn account_deletion_removes_owned_teams_and_preserves_other_owners_teams(
     app: Application,
 ) -> laravel::Result<()> {
@@ -185,7 +185,7 @@ async fn account_deletion_removes_owned_teams_and_preserves_other_owners_teams(
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn team_management_uses_the_same_authentication_and_verification_gates_as_dashboard(
     app: Application,
 ) -> laravel::Result<()> {

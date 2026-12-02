@@ -3,10 +3,10 @@ use laravel::mail::{self, Mailable};
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::invalid;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::http::handlers::dashboard;
+use crate::http::handlers::{auth::sessions, dashboard};
 use crate::models::{Team, TeamInvitation, TeamMember, User};
 
 #[derive(Mailable)]
@@ -79,13 +79,11 @@ pub async fn store(
         })
         .await?;
 
-        let config = laravel::config();
-        let app_url = config.app.url.trim_end_matches('/');
         mail::to(email.as_str())
             .queue(TeamInvitationEmail {
                 team_name: team.name,
                 inviter_name: actor.name.clone(),
-                login_url: format!("{app_url}/login?invitation={code}"),
+                login_url: laravel::url::signed_route(sessions::create, [("invitation", code.as_str())])?,
             })
             .await?;
         Ok(())
@@ -132,28 +130,32 @@ pub async fn accept(
     Authenticated(user): Authenticated<User>,
     Params(code): Params<String>,
 ) -> laravel::Result<Redirect> {
-    let team = db::transaction_with_attempts(3, async |_| {
-        let (team, mut invite) = for_recipient(&code, user.id).await?;
+    let team = join(&code, user.id).await?;
+
+    super::success("Invitation accepted.")?;
+    Ok(redirect!(dashboard::team_dashboard, &team))
+}
+
+pub(crate) async fn join(code: &str, user_id: i64) -> laravel::Result<Team> {
+    db::transaction_with_attempts(3, async |_| {
+        let (team, mut invite) = for_recipient(code, user_id).await?;
         if !TeamMember::query()
-            .filter(TeamMember::team_id.eq(team.id) & TeamMember::user_id.eq(user.id))
+            .filter(TeamMember::team_id.eq(team.id) & TeamMember::user_id.eq(user_id))
             .exists()
             .await?
         {
             create!(TeamMember {
                 team_id: team.id,
-                user_id: user.id,
+                user_id,
                 role: &invite.role
             })
             .await?;
         }
         invite.update().accepted_at(laravel::now()).await?;
-        team.switch_to(user.id).await?;
+        team.switch_to(user_id).await?;
         Ok(team)
     })
-    .await?;
-
-    super::success("Invitation accepted.")?;
-    Ok(redirect!(dashboard::team_dashboard, &team))
+    .await
 }
 
 pub async fn decline(
@@ -202,14 +204,28 @@ async fn for_recipient(code: &str, user_id: i64) -> laravel::Result<(Team, TeamI
     Ok((team, invite))
 }
 
-pub async fn context(code: Option<&str>) -> laravel::Result<Option<Value>> {
+#[derive(db::FromRow, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InvitationContext {
+    pub code: String,
+    pub email: String,
+    team_name: String,
+}
+
+impl InvitationContext {
+    pub(crate) fn session_key(&self) -> String {
+        format!("auth.invited_registration.{}", self.code)
+    }
+}
+
+pub async fn context(code: Option<&str>) -> laravel::Result<Option<InvitationContext>> {
     let Some(code) = code else { return Ok(None) };
-    let team_name: Option<String> = db::table("team_invitations as i")
+    db::table("team_invitations as i")
         .join("teams as t", col("i.team_id").eq(col("t.id")))
-        .filter(col("i.code").eq(code) & pending())
-        .value("t.name")
-        .await?;
-    Ok(team_name.map(|team_name| json!({ "code": code, "teamName": team_name })))
+        .filter(col("i.code").eq(code) & col("t.deleted_at").is_null() & pending())
+        .select(["i.code", "i.email", "t.name as team_name"])
+        .first()
+        .await
 }
 
 pub async fn pending_for_user(user: &User) -> laravel::Result<Vec<Value>> {

@@ -16,7 +16,7 @@ async fn unverified_users_are_redirected_to_verification(app: Application) -> la
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn the_dashboard_shares_the_user_and_sidebar_preference(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let personal = Team::ensure_personal(&user).await?;
@@ -36,5 +36,48 @@ async fn the_dashboard_shares_the_user_and_sidebar_preference(app: Application) 
         .equals("currentTeam.role", "owner")
         .equals("teams.0.isCurrent", true)
         .equals("pendingInvitations", json!([]));
+    Ok(())
+}
+
+#[laravel::test]
+async fn disabling_teams_restores_the_user_dashboard_and_preserves_memberships(
+    app: Application,
+) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let team = Team::create_and_switch(&owner, "Existing team").await?;
+    app.post("/login")
+        .form([("email", owner.email.as_str()), ("password", "password")])
+        .await
+        .assert_redirect_to("/dashboard");
+    app.get("/dashboard")
+        .acting_as(&owner)
+        .await
+        .assert_inertia()
+        .component("Dashboard")
+        .equals("teamsEnabled", false)
+        .equals("currentTeam", serde_json::Value::Null)
+        .equals("teams", json!([]))
+        .missing("pendingInvitations");
+    app.get("/settings/profile").acting_as(&owner).await.assert_ok();
+    app.get("/settings/teams").acting_as(&owner).await.assert_not_found();
+    app.get(format!("/{}/dashboard", team.slug))
+        .acting_as(&owner)
+        .await
+        .assert_not_found();
+    app.post("/settings/teams")
+        .acting_as(&owner)
+        .form([("name", "Another")])
+        .await
+        .assert_not_found();
+    app.post("/invitations/example/accept")
+        .acting_as(&owner)
+        .await
+        .assert_not_found();
+    app.delete("/invitations/example")
+        .acting_as(&owner)
+        .await
+        .assert_not_found();
+    assert_eq!(User::find_or_fail(owner.id).await?.current_team_id, Some(team.id));
+    app.assert_database_count("teams", 1).await;
     Ok(())
 }

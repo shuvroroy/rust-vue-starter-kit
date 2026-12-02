@@ -29,7 +29,7 @@ defineOptions({
     <TeamInvitationAlert v-if="teamInvitation" :invitation="teamInvitation" action="Register" />
 
     <Form
-        action="/register"
+        :action="teamInvitation ? `/register?invitation=${encodeURIComponent(teamInvitation.code)}` : '/register'"
         method="post"
         :reset-on-success="['password', 'password_confirmation']"
         v-slot="{ errors, processing }"
@@ -55,6 +55,8 @@ defineOptions({
                 <Label for="email">Email address</Label>
                 <Input
                     id="email"
+                    :default-value="teamInvitation?.email"
+                    :readonly="!!teamInvitation"
                     type="email"
                     required
                     :tabindex="2"
@@ -101,7 +103,7 @@ defineOptions({
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
-                Create account
+                {{ teamInvitation ? 'Create account and join team' : 'Create account' }}
             </Button>
         </div>
 

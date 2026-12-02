@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
+import { Form, usePage } from '@inertiajs/vue3';
 import { useTemplateRef } from 'vue';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
@@ -18,6 +18,7 @@ import {
 import { Label } from '@/components/ui/label';
 
 const passwordInput = useTemplateRef('passwordInput');
+const page = usePage();
 </script>
 
 <template>
@@ -47,8 +48,11 @@ const passwordInput = useTemplateRef('passwordInput');
                         <DialogHeader class="space-y-3">
                             <DialogTitle>Are you sure you want to delete your account?</DialogTitle>
                             <DialogDescription>
-                                Deleting your account permanently deletes your data and every team you own. Other
-                                members will lose access to those teams. Enter your password to confirm.
+                                Deleting your account permanently deletes your data.
+                                <template v-if="page.props.teamsEnabled">
+                                    Every team you own will be deleted, and its members will lose access.
+                                </template>
+                                Enter your password to confirm.
                             </DialogDescription>
                         </DialogHeader>
 

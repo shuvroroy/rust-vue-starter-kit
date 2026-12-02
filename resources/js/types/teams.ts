@@ -29,6 +29,7 @@ export type TeamInvitation = {
 
 export type TeamInvitationContext = {
     code: string;
+    email: string;
     teamName: string;
 };
 

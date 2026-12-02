@@ -4,6 +4,6 @@
 {% block content %}
     <h1>Join {{ team_name }}</h1>
     <p>{{ inviter_name }} has invited you to join the {{ team_name }} team.</p>
-    <p>Log in and visit your dashboard to accept or decline this invitation. This invitation expires in three days.</p>
-    {{ mail.button("Log in", login_url) }}
+    <p>Use the link below to create an account and join the team. If you already have an account, log in to accept or decline the invitation on your dashboard. This invitation expires in three days.</p>
+    {{ mail.button("View invitation", login_url) }}
 {% endblock %}

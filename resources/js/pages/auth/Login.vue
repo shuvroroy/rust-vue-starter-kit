@@ -48,6 +48,7 @@ const page = usePage();
                 <Label for="email">Email address</Label>
                 <Input
                     id="email"
+                    :default-value="teamInvitation?.email"
                     type="email"
                     name="email"
                     required

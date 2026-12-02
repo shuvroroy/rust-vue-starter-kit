@@ -1,4 +1,4 @@
-use app::models::{Team, User};
+use app::models::User;
 use laravel::auth::{ResetPasswordEmail, VerificationEmail};
 use laravel::mail;
 use laravel::testing::prelude::*;
@@ -36,11 +36,9 @@ async fn registration_signs_in_the_user_and_emails_a_verification_link(app: Appl
         .filter(User::email.eq("taylor@example.com"))
         .first_or_fail()
         .await?;
-    let team = Team::find_or_fail(user.current_team_id.unwrap()).await?;
-    assert!(team.is_personal);
-    response
-        .assert_redirect_to(format!("/{}/dashboard", team.slug))
-        .assert_authenticated_as(&user);
+    assert!(user.current_team_id.is_none());
+    app.assert_database_count("teams", 0).await;
+    response.assert_redirect_to("/dashboard").assert_authenticated_as(&user);
     app.get("/dashboard")
         .with_cookies_from(&response)
         .await
@@ -176,11 +174,10 @@ async fn email_verification_requires_the_signed_in_owner_and_handles_resends(app
     app.get(link).acting_as(&other).await.assert_status(403);
     assert!(User::find_or_fail(user.id).await?.email_verified_at.is_none());
 
-    let personal = Team::ensure_personal(&user).await?;
     app.get(link)
         .acting_as(&user)
         .await
-        .assert_redirect_to(format!("/{}/dashboard?verified=1", personal.slug));
+        .assert_redirect_to("/dashboard?verified=1");
     let verified = User::find_or_fail(user.id).await?;
     assert!(verified.email_verified_at.is_some());
     app.post("/email/verification-notification")

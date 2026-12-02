@@ -5,7 +5,7 @@ use laravel::model::create;
 use laravel::testing::prelude::*;
 use laravel::time::ToSpan;
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn invitations_are_emailed_and_only_the_recipient_can_join(app: Application) -> laravel::Result<()> {
     let mail = mail::fake();
     let owner = User::factory().create().await?;
@@ -31,7 +31,7 @@ async fn invitations_are_emailed_and_only_the_recipient_can_join(app: Applicatio
             && mail
                 .mailable()
                 .login_url
-                .ends_with(&format!("/login?invitation={}", invitation.code))
+                .contains(&format!("/login?invitation={}&signature=", invitation.code))
     });
     app.get(format!("/login?invitation={}", invitation.code))
         .await
@@ -83,7 +83,7 @@ async fn invitations_are_emailed_and_only_the_recipient_can_join(app: Applicatio
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn invitation_management_enforces_roles_and_team_scope(app: Application) -> laravel::Result<()> {
     let mail = mail::fake();
     let owner = User::factory().create().await?;
@@ -152,7 +152,7 @@ async fn invitation_management_enforces_roles_and_team_scope(app: Application) -
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn expired_invitations_can_be_replaced_and_are_pruned(app: Application) -> laravel::Result<()> {
     let _mail = mail::fake();
     let owner = User::factory().create().await?;
@@ -188,7 +188,7 @@ async fn expired_invitations_can_be_replaced_and_are_pruned(app: Application) ->
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn owners_manage_members_and_members_can_leave_a_shared_team(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let admin = User::factory().create().await?;
@@ -249,7 +249,7 @@ async fn owners_manage_members_and_members_can_leave_a_shared_team(app: Applicat
     Ok(())
 }
 
-#[laravel::test]
+#[laravel::test(app = app::testing::with_teams)]
 async fn only_invitation_managers_see_recipient_codes_in_team_settings(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let admin = User::factory().create().await?;

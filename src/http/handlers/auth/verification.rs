@@ -42,11 +42,15 @@ pub async fn store(user: Authenticated<User>, verification: EmailVerification<Us
 
 #[laravel::auth::page(verify_email)]
 pub async fn update(
+    features: Section<AuthFeatures>,
     Authenticated(user): Authenticated<User>,
     verification: EmailVerification<User>,
 ) -> laravel::Result<Redirect> {
     verification.verify().await?;
 
+    if !features.teams {
+        return Ok(Redirect::intended(dashboard::show, [("verified", "1")]));
+    }
     let team = Team::current_for(&user).await?;
     Ok(Redirect::intended(
         dashboard::team_dashboard,

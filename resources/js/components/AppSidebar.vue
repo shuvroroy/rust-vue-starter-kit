@@ -58,7 +58,7 @@ const footerNavItems: NavItem[] = [
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
-            <SidebarMenu>
+            <SidebarMenu v-if="page.props.teamsEnabled">
                 <SidebarMenuItem>
                     <TeamSwitcher />
                 </SidebarMenuItem>

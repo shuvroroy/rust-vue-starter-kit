@@ -8,6 +8,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             currentTeam: Team | null;
             teams: Team[];
+            teamsEnabled: boolean;
             canRegister: boolean;
             sidebarOpen: boolean;
             status: string | null;

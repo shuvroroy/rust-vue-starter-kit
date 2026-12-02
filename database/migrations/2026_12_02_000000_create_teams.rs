@@ -52,19 +52,5 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
         .statement()
         .await?;
 
-    // Existing accounts receive stable, unique URLs even when their display names match.
-    tx.query("INSERT INTO teams (name, slug, is_personal, created_at, updated_at)
-              SELECT substr(name, 1, 248) || '''s Team', 'personal-' || CAST(id AS TEXT), TRUE, created_at, updated_at FROM users")
-        .statement().await?;
-    tx.query(
-        "INSERT INTO team_members (team_id, user_id, role, created_at, updated_at)
-              SELECT t.id, u.id, 'owner', u.created_at, u.updated_at FROM users u
-              JOIN teams t ON t.slug = 'personal-' || CAST(u.id AS TEXT)",
-    )
-    .statement()
-    .await?;
-    tx.query("UPDATE users SET current_team_id = (SELECT team_id FROM team_members WHERE user_id = users.id)")
-        .statement()
-        .await?;
     Ok(())
 }

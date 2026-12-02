@@ -6,6 +6,10 @@ pub fn create() -> Application {
     configure().create()
 }
 
+pub fn with_teams() -> Application {
+    configure().with_env("AUTH_TEAMS", "true").create()
+}
+
 pub fn configure() -> ApplicationBuilder {
     crate::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
@@ -13,6 +17,7 @@ pub fn configure() -> ApplicationBuilder {
             ("APP_ENV", "testing"),
             ("APP_DEBUG", "true"),
             ("AUTH_REGISTRATION", "true"),
+            ("AUTH_TEAMS", "false"),
             ("AUTH_EMAIL_VERIFICATION", "true"),
             ("AUTH_PASSWORD_CONFIRMATION", "true"),
             ("BCRYPT_ROUNDS", "4"),

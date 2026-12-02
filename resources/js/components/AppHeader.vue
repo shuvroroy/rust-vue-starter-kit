@@ -207,7 +207,7 @@ const rightNavItems: NavItem[] = [
                             <UserMenuContent :user="auth.user" />
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <TeamSwitcher v-if="auth.user" in-header />
+                    <TeamSwitcher v-if="auth.user && page.props.teamsEnabled" in-header />
                 </div>
             </div>
         </div>
