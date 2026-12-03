@@ -47,7 +47,7 @@ pub async fn store(
             "SELECT m.id FROM team_members m JOIN users u ON u.id = m.user_id
              WHERE m.team_id = {team_id} AND LOWER(u.email) = {email}"
         )
-        .select_one_as::<i64>()
+        .select_one_as::<u64>()
         .await?;
         if member.is_some() {
             invalid!(email => "This user is already a member of the team.");
@@ -94,7 +94,7 @@ pub async fn store(
     Ok(redirect!(super::edit, &team))
 }
 
-async fn can_invite(team: &Team, user_id: i64) -> laravel::Result<()> {
+async fn can_invite(team: &Team, user_id: u64) -> laravel::Result<()> {
     if !team.role(user_id).await?.can_manage() {
         laravel::abort!(403);
     }
@@ -136,7 +136,7 @@ pub async fn accept(
     Ok(redirect!(dashboard::team_dashboard, &team))
 }
 
-pub(crate) async fn join(code: &str, user_id: i64) -> laravel::Result<Team> {
+pub(crate) async fn join(code: &str, user_id: u64) -> laravel::Result<Team> {
     db::transaction_with_attempts(3, async |_| {
         let (team, mut invite) = for_recipient(code, user_id).await?;
         if !TeamMember::query()
@@ -173,8 +173,8 @@ pub async fn decline(
     Ok(redirect!(dashboard::team_dashboard, &current))
 }
 
-async fn for_recipient(code: &str, user_id: i64) -> laravel::Result<(Team, TeamInvitation)> {
-    let team_id: i64 = db::table("team_invitations")
+async fn for_recipient(code: &str, user_id: u64) -> laravel::Result<(Team, TeamInvitation)> {
+    let team_id: u64 = db::table("team_invitations")
         .filter(col("code").eq(code))
         .value("team_id")
         .await?

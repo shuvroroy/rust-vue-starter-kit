@@ -1,5 +1,6 @@
 use laravel::auth::{Authenticate, RequireVerifiedEmail};
 use laravel::http::MiddlewareGroup;
+use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::config::AuthFeatures;
@@ -28,5 +29,7 @@ pub fn routes(route: &mut Router, features: &AuthFeatures) {
     auth::routes(route, features);
     settings::routes(route, features);
 
-    route.fallback(async || laravel::abort(404));
+    route
+        .fallback(async || laravel::abort(404))
+        .without_middleware::<PreventRequestForgery>();
 }

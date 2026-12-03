@@ -40,7 +40,7 @@ pub struct TeamName {
 
 #[derive(db::FromRow, Serialize)]
 struct Member {
-    id: i64,
+    id: u64,
     name: String,
     email: String,
     role: String,

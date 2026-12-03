@@ -117,7 +117,7 @@ pub struct NewPost {
 }
 
 pub async fn index() -> laravel::Result<Page> {
-    let posts = Post::latest().get().await?;
+    let posts = Post::query().latest(Post::created_at).get().await?;
 
     Ok(inertia::render("Posts/Index", props! { posts }))
 }

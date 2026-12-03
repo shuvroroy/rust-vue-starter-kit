@@ -8,7 +8,7 @@ use super::User;
 
 #[model(route_key = "slug")]
 pub struct Team {
-    pub id: i64,
+    pub id: u64,
     pub name: String,
     pub slug: String,
     #[default]
@@ -20,9 +20,9 @@ pub struct Team {
 
 #[model]
 pub struct TeamMember {
-    pub id: i64,
-    pub team_id: i64,
-    pub user_id: i64,
+    pub id: u64,
+    pub team_id: u64,
+    pub user_id: u64,
     pub role: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -30,12 +30,12 @@ pub struct TeamMember {
 
 #[model(route_key = "code")]
 pub struct TeamInvitation {
-    pub id: i64,
+    pub id: u64,
     pub code: String,
-    pub team_id: i64,
+    pub team_id: u64,
     pub email: String,
     pub role: String,
-    pub invited_by: i64,
+    pub invited_by: u64,
     pub expires_at: Option<Timestamp>,
     pub accepted_at: Option<Timestamp>,
     pub created_at: Timestamp,
@@ -59,7 +59,7 @@ impl TeamRole {
 #[derive(Debug, db::FromRow, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UserTeam {
-    pub id: i64,
+    pub id: u64,
     pub name: String,
     pub slug: String,
     pub is_personal: bool,
@@ -85,7 +85,7 @@ impl Team {
         .await
     }
 
-    pub async fn role(&self, user_id: i64) -> laravel::Result<TeamRole> {
+    pub async fn role(&self, user_id: u64) -> laravel::Result<TeamRole> {
         if self.deleted_at.is_some() {
             laravel::abort!(404);
         }
@@ -153,7 +153,7 @@ impl Team {
         .await
     }
 
-    async fn create_owned(user_id: i64, name: &str, personal: bool) -> laravel::Result<Self> {
+    async fn create_owned(user_id: u64, name: &str, personal: bool) -> laravel::Result<Self> {
         let now = laravel::now().timestamp();
         let team = loop {
             let slug = Self::available_slug(name, None).await?;
@@ -171,7 +171,7 @@ impl Team {
         Ok(team)
     }
 
-    pub async fn switch_to(&self, user_id: i64) -> laravel::Result<()> {
+    pub async fn switch_to(&self, user_id: u64) -> laravel::Result<()> {
         db::transaction_with_attempts(3, async |_| {
             let team = self.locked().await?;
             team.role(user_id).await?;
@@ -180,7 +180,7 @@ impl Team {
         .await
     }
 
-    async fn set_current(user_id: i64, team_id: i64) -> laravel::Result<()> {
+    async fn set_current(user_id: u64, team_id: u64) -> laravel::Result<()> {
         let now = laravel::now().timestamp();
         db::query!("UPDATE users SET current_team_id = {team_id}, updated_at = {now} WHERE id = {user_id}")
             .update()
@@ -188,7 +188,7 @@ impl Team {
         Ok(())
     }
 
-    pub async fn rename(&self, user_id: i64, name: &str) -> laravel::Result<Self> {
+    pub async fn rename(&self, user_id: u64, name: &str) -> laravel::Result<Self> {
         db::transaction_with_attempts(3, async |_| {
             let team = self.locked().await?;
             if !team.role(user_id).await?.can_manage() {
@@ -215,7 +215,7 @@ impl Team {
         .await
     }
 
-    async fn available_slug(name: &str, except: Option<i64>) -> laravel::Result<String> {
+    async fn available_slug(name: &str, except: Option<u64>) -> laravel::Result<String> {
         let slug = name.ascii().slug();
         let base = if slug.is_empty() { "group" } else { &slug };
         let base: String = base.chars().take(255).collect();
@@ -239,7 +239,7 @@ impl Team {
         Ok(format!("{prefix}{next}"))
     }
 
-    pub async fn detach_member(team_id: i64, user_id: i64, prefer_personal: bool) -> laravel::Result<()> {
+    pub async fn detach_member(team_id: u64, user_id: u64, prefer_personal: bool) -> laravel::Result<()> {
         Self::lock_user(user_id).await?;
         db::query!("DELETE FROM team_members WHERE team_id = {team_id} AND user_id = {user_id}")
             .delete()
@@ -247,7 +247,7 @@ impl Team {
         Self::restore_current_teams(team_id, (!prefer_personal).then_some(user_id)).await
     }
 
-    async fn lock_user(user_id: i64) -> laravel::Result<User> {
+    async fn lock_user(user_id: u64) -> laravel::Result<User> {
         db::table("users")
             .filter(col("id").eq(user_id))
             .lock_for_update()
@@ -256,7 +256,7 @@ impl Team {
             .or_abort(404)
     }
 
-    async fn restore_current_teams(team_id: i64, alphabetical_for: Option<i64>) -> laravel::Result<()> {
+    async fn restore_current_teams(team_id: u64, alphabetical_for: Option<u64>) -> laravel::Result<()> {
         let all_prefer_personal = alphabetical_for.is_none();
         let actor = alphabetical_for.unwrap_or_default();
         let now = laravel::now().timestamp();
@@ -273,7 +273,7 @@ impl Team {
         Ok(())
     }
 
-    pub async fn delete_owned_by(user_id: i64) -> laravel::Result<()> {
+    pub async fn delete_owned_by(user_id: u64) -> laravel::Result<()> {
         Self::lock_user(user_id).await?;
         let ids = TeamMember::query()
             .filter(TeamMember::user_id.eq(user_id) & TeamMember::role.eq("owner"))
@@ -287,7 +287,7 @@ impl Team {
         Ok(())
     }
 
-    pub(crate) async fn remove(&self, owner_id: i64) -> laravel::Result<()> {
+    pub(crate) async fn remove(&self, owner_id: u64) -> laravel::Result<()> {
         let team_id = self.id;
         // Deletions of two teams can choose each other as a fallback for a shared member.
         db::table("users")
@@ -300,7 +300,7 @@ impl Team {
             )
             .order_by(col("id"))
             .lock_for_update()
-            .pluck::<i64>("id")
+            .pluck::<u64>("id")
             .await?;
         db::query!("DELETE FROM team_members WHERE team_id = {team_id}")
             .delete()

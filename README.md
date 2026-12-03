@@ -1,6 +1,6 @@
 # Laravel for Rust + Vue Starter Kit
 
-This starter kit pairs Laravel for Rust 0.1.4 with the Vue 3, TypeScript, Tailwind CSS, and shadcn-vue layouts from the [Laravel Vue starter kit](https://github.com/laravel/vue-starter-kit/tree/c292d27f62be5f8c2a8c25cc697fc64a97bccf89). Rust handles routing, sessions, validation, and persistence. Inertia connects the Rust handlers to the Vue pages.
+This starter kit pairs Laravel for Rust 0.1.5 with the Vue 3, TypeScript, Tailwind CSS, and shadcn-vue layouts from the [Laravel Vue starter kit](https://github.com/laravel/vue-starter-kit/tree/c292d27f62be5f8c2a8c25cc697fc64a97bccf89). Rust handles routing, sessions, validation, and persistence. Inertia connects the Rust handlers to the Vue pages.
 
 ## Run locally
 

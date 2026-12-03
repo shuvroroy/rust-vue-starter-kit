@@ -210,6 +210,10 @@ async fn owners_manage_members_and_members_can_leave_a_shared_team(app: Applicat
     team.switch_to(member.id).await?;
     let base = format!("/settings/teams/{}", team.slug);
     let target = format!("{base}/members/{}", member.id);
+    app.delete(format!("{base}/members/{}", u64::MAX))
+        .acting_as(&owner)
+        .await
+        .assert_not_found();
     app.patch(&target)
         .acting_as(&admin)
         .form([("role", "admin")])

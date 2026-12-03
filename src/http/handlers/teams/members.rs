@@ -13,7 +13,7 @@ pub struct UpdateMember {
 
 #[derive(Deserialize)]
 pub struct MemberParams {
-    user: i64,
+    user: u64,
 }
 
 pub async fn update(
@@ -51,9 +51,13 @@ pub async fn destroy(
     Ok(redirect!(super::edit, &team.slug))
 }
 
-async fn manageable_member(team: &Team, actor: i64, member: i64) -> laravel::Result<TeamMember> {
+async fn manageable_member(team: &Team, actor: u64, member: u64) -> laravel::Result<TeamMember> {
     if team.role(actor).await? != TeamRole::Owner {
         laravel::abort!(403);
+    }
+    // PostgreSQL and SQLite store these IDs in signed 64-bit columns.
+    if member > i64::MAX as u64 {
+        laravel::abort!(404);
     }
     let membership = TeamMember::query()
         .filter(TeamMember::team_id.eq(team.id) & TeamMember::user_id.eq(member))
